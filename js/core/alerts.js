@@ -1,6 +1,6 @@
 // Avisos do assistente, em ordem de gravidade.
 import { formatBRL } from './money.js';
-import { monthKey, prevMonth, daysBetween } from './dates.js';
+import { monthKey, prevMonth, nextMonth, daysBetween } from './dates.js';
 import { resumoMes, gastosPorCategoria, vencimentoConta } from './stats.js';
 
 const ORDEM = { perigo: 0, atencao: 1, info: 2 };
@@ -14,23 +14,33 @@ export function buildAlerts(state, hoje) {
   for (const [cat, limite] of Object.entries(state.orcamentos)) {
     if (!limite) continue;
     const usado = gastos[cat] ?? 0;
-    const pct = Math.round((usado / limite) * 100);
-    if (pct >= 100) {
+    const pct = Math.floor((usado / limite) * 100);
+    if (usado >= limite) {
       out.push({ nivel: 'perigo', texto: `Você estourou o limite de ${cat}: ${formatBRL(usado)} de ${formatBRL(limite)}.` });
-    } else if (pct >= 80) {
+    } else if (usado * 100 >= limite * 80) {
       out.push({ nivel: 'atencao', texto: `Você já usou ${pct}% do limite de ${cat} (${formatBRL(usado)} de ${formatBRL(limite)}).` });
     }
   }
 
   for (const c of state.contas) {
-    if (c.pagas?.includes(mes)) continue;
-    const dias = daysBetween(hoje, vencimentoConta(c, mes));
-    if (dias < 0 || dias > 3) continue;
-    const quando = dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `vence em ${dias} dias`;
+    const pagas = c.pagas ?? [];
+    const diasAtual = daysBetween(hoje, vencimentoConta(c, mes));
+    // Vencimento deste mês ainda pendente (inclusive atrasado) ou, se já passou, o do mês que vem.
+    const alvo = !pagas.includes(mes) ? mes : null;
+    const proximo = nextMonth(mes);
+    let mesConta = null, dias = null;
+    if (alvo && diasAtual >= -7 && diasAtual <= 3) { mesConta = mes; dias = diasAtual; }
+    else if (diasAtual < 0 && !pagas.includes(proximo)) {
+      const d = daysBetween(hoje, vencimentoConta(c, proximo));
+      if (d <= 3) { mesConta = proximo; dias = d; }
+    }
+    if (mesConta == null) continue;
+    const quando = dias < 0 ? `venceu há ${-dias} ${dias === -1 ? 'dia' : 'dias'}`
+      : dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `vence em ${dias} dias`;
     out.push({
-      nivel: dias === 0 ? 'perigo' : 'atencao',
+      nivel: dias <= 0 ? 'perigo' : 'atencao',
       texto: `A conta ${c.nome} ${quando} (${formatBRL(c.valor)}).`,
-      acao: { tipo: 'pagar', contaId: c.id },
+      acao: { tipo: 'pagar', contaId: c.id, mes: mesConta },
     });
   }
 

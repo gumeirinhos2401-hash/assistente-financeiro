@@ -269,7 +269,7 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
   position: fixed; inset: 0; z-index: 50; background: rgba(5, 8, 15, 0.6);
   display: flex; align-items: flex-end; justify-content: center; animation: fade 0.2s;
 }
-.sheet-fundo.sai { opacity: 0; transition: opacity 0.2s; }
+.sheet-fundo.sai { opacity: 0; transition: opacity 0.2s; pointer-events: none; }
 .sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
   background: var(--cartao); border-radius: 24px 24px 0 0;
@@ -300,3 +300,4 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .linha-limite input[type="text"] { width: 140px; flex: none; text-align: right; }
 .cartao .btn-mini { background: var(--linha); }
 .cartao .btn-mini.feito { background: rgba(76, 195, 138, 0.16); }
+.faixa-alerta { position: sticky; top: 0; z-index: 40; background: var(--perigo); color: #250707; font-weight: 600; font-size: 0.9rem; padding: 10px 16px; text-align: center; }

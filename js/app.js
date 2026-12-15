@@ -1,4 +1,4 @@
-import { loadState, saveState } from './store.js';
+import { loadState, saveState, criarStorage } from './store.js';
 import { avaliarConquistas, CONQUISTAS } from './core/achievements.js';
 import { todayStr } from './core/dates.js';
 import { h, toast } from './ui/dom.js';
@@ -10,11 +10,13 @@ import * as ajustes from './ui/ajustes.js';
 
 const TELAS = { inicio, lancamentos, metas, erros, ajustes };
 
-// localStorage pode estar bloqueado (modo privado antigo); cai para memória.
-const storage = (() => {
-  try { const s = window.localStorage; s.setItem('af:teste', '1'); s.removeItem('af:teste'); return s; }
-  catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; }
-})();
+// localStorage pode estar bloqueado; nesse caso usa memória e avisa sempre.
+const { storage, persistente } = criarStorage(window);
+if (!persistente) {
+  document.body.prepend(h('div', { class: 'faixa-alerta', role: 'alert' },
+    'Seus dados não estão sendo salvos neste aparelho. Abra pelo ícone da Tela de Início ou saia do modo privado.'));
+}
+navigator.storage?.persist?.().catch(() => {});
 
 const main = document.getElementById('tela');
 const abas = [...document.querySelectorAll('.abas button')];
@@ -45,7 +47,14 @@ function render() {
   main.replaceChildren();
   main.dataset.tela = ctx.tela;
   document.body.dataset.tela = ctx.tela;
-  TELAS[ctx.tela].render(main, ctx);
+  try {
+    TELAS[ctx.tela].render(main, ctx);
+  } catch (e) {
+    console.error(e);
+    main.replaceChildren(h('div', { class: 'vazio-tela' },
+      h('p', {}, 'Algo deu errado ao mostrar esta tela. Seus dados continuam salvos.'),
+      h('p', { class: 'pequeno' }, 'Tente outra aba ou exporte um backup em Ajustes.')));
+  }
   for (const b of abas) b.setAttribute('aria-current', b.dataset.tela === ctx.tela ? 'page' : 'false');
 }
 
@@ -57,4 +66,3 @@ render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-window.__af = ctx; // ajuda a depurar no navegador

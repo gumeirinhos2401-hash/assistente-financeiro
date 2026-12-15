@@ -28,3 +28,5 @@ test('sem palavra-chave vai para Outros e guarda descrição', () => {
   assert.equal(r.categoria, 'Outros');
   assert.equal(r.descricao, 'presente 80');
 });
+test('mercado livre é Compras, não Alimentação', () =>
+  assert.equal(parseFrase('mercado livre 89,90').categoria, 'Compras'));

@@ -42,3 +42,25 @@ test('export → import é ida e volta', () => {
   assert.deepEqual(r.state, s);
 });
 test('uid gera ids diferentes', () => assert.notEqual(uid(), uid()));
+import { criarStorage } from '../js/store.js';
+
+test('importState rejeita itens quebrados e não deixa passar', () => {
+  const base = { version: 1, transacoes: [], metas: [], orcamentos: {}, contas: [], conquistas: {}, ultimoBackup: null };
+  assert.equal(importState(JSON.stringify({ ...base, transacoes: [{ tipo: 'gasto', valor: 100 }] })).ok, false);
+  assert.equal(importState(JSON.stringify({ ...base, transacoes: [{ id: 'a', tipo: 'x', valor: 100, categoria: 'Outros', data: '2026-12-01', descricao: '', erro: null }] })).ok, false);
+  assert.equal(importState(JSON.stringify({ ...base, metas: [{ nome: 'x' }] })).ok, false);
+  assert.equal(importState(JSON.stringify({ ...base, contas: [{ nome: 'x', valor: 10, dia: 40 }] })).ok, false);
+});
+test('loadState com itens quebrados guarda cópia e devolve padrão', () => {
+  const st = memStorage({ 'af:state': JSON.stringify({ version: 1, transacoes: [{ x: 1 }], metas: [], orcamentos: {}, contas: [], conquistas: {} }) });
+  assert.deepEqual(loadState(st), defaultState());
+  assert.ok(st.data['af:state:invalido']);
+});
+test('criarStorage avisa quando localStorage não funciona', () => {
+  const r = criarStorage({ get localStorage() { throw new Error('bloqueado'); } });
+  assert.equal(r.persistente, false);
+  r.storage.setItem('k', 'v');
+  assert.equal(r.storage.getItem('k'), 'v');
+  const ok = criarStorage({ localStorage: memStorage() });
+  assert.equal(ok.persistente, true);
+});

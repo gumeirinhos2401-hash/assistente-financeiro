@@ -1,5 +1,6 @@
 // Cache offline: serve do cache primeiro, atualiza em segundo plano.
-const CACHE = 'af-v1';
+// Troque a versão a cada publicação para forçar a atualização completa.
+const CACHE = 'af-v2';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/store.js',
@@ -22,11 +23,10 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((emCache) => {
-    const daRede = fetch(e.request).then((resp) => {
-      if (resp.ok) { const copia = resp.clone(); caches.open(CACHE).then((c) => c.put(e.request, copia)); }
-      return resp;
-    }).catch(() => emCache);
-    return emCache || daRede;
-  }));
+  const daRede = fetch(e.request).then(async (resp) => {
+    if (resp.ok) { const c = await caches.open(CACHE); await c.put(e.request, resp.clone()); }
+    return resp;
+  });
+  e.waitUntil(daRede.catch(() => {}));
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((emCache) => emCache || daRede));
 });

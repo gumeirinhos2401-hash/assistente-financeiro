@@ -33,7 +33,12 @@ export function sheet(titulo, conteudo) {
       h('h2', {}, titulo),
       h('button', { class: 'btn-icone', 'aria-label': 'Fechar', onclick: () => fechar() }, '✕')),
     conteudo);
-  const fechar = () => { fundo.classList.add('sai'); setTimeout(() => fundo.remove(), 200); document.removeEventListener('keydown', esc); };
+  let fechado = false;
+  // Depois de fechar, ignora toques/envios repetidos (evita salvar duas vezes).
+  const trava = (e) => { if (fechado) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  painel.addEventListener('submit', trava, true);
+  painel.addEventListener('click', trava, true);
+  const fechar = () => { if (fechado) return; fechado = true; painel.inert = true; fundo.classList.add('sai'); setTimeout(() => fundo.remove(), 200); document.removeEventListener('keydown', esc); };
   const esc = (e) => { if (e.key === 'Escape') fechar(); };
   fundo.addEventListener('click', (e) => { if (e.target === fundo) fechar(); });
   document.addEventListener('keydown', esc);

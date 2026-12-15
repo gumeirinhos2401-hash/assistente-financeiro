@@ -12,6 +12,7 @@ const RECEITA = ['recebi', 'ganhei', 'salario', 'entrou', 'pix recebido'];
 const REGRAS = [
   [['juros', 'multa', 'atraso', 'rotativo'], 'Contas', 'juros'],
   [['ifood', 'rappi', 'delivery'], 'Alimentação', 'delivery'],
+  [['mercado livre'], 'Compras', null],
   [['lanche', 'pizza', 'mercado', 'restaurante', 'almoco', 'jantar', 'padaria', 'cafe'], 'Alimentação', null],
   [['uber', '99', 'corrida', 'onibus', 'gasolina', 'combustivel', 'metro'], 'Transporte', null],
   [['aluguel', 'luz', 'agua', 'internet', 'condominio'], 'Moradia', null],

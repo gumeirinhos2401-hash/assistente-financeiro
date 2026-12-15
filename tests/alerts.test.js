@@ -20,7 +20,7 @@ test('conta vencendo em 2 dias gera aviso com ação de pagar', () => {
   const s = estado({ ultimoBackup: HOJE, contas: [{ id: 'c1', nome: 'Netflix', valor: 3990, dia: 17, assinatura: true, pagas: [] }] });
   const [a] = so(buildAlerts(s, HOJE), /Netflix/);
   assert.match(a.texto, /vence em 2 dias \(R\$ 39,90\)/);
-  assert.deepEqual(a.acao, { tipo: 'pagar', contaId: 'c1' });
+  assert.deepEqual(a.acao, { tipo: 'pagar', contaId: 'c1', mes: '2026-12' });
 });
 test('conta vencendo hoje é perigo', () => {
   const s = estado({ ultimoBackup: HOJE, contas: [{ id: 'c1', nome: 'Luz', valor: 100, dia: 15, assinatura: false, pagas: [] }] });
@@ -70,4 +70,30 @@ test('sem lembrete de backup com backup recente ou estado vazio', () => {
   assert.equal(so(buildAlerts(estado(), HOJE), /backup/).length, 0);
   assert.equal(so(buildAlerts(estado({ ultimoBackup: '2026-12-01', transacoes: [tx('2026-12-05', 100)] }), HOJE), /backup/).length, 0);
   assert.equal(so(buildAlerts(estado({ ultimoBackup: '2026-11-01', transacoes: [tx('2026-12-05', 100)] }), HOJE), /backup/).length, 1);
+});
+
+test('conta do dia 2 avisa no fim do mês anterior', () => {
+  const s = estado({ ultimoBackup: '2026-12-30', contas: [{ id: 'c1', nome: 'Aluguel', valor: 80000, dia: 2, assinatura: false, pagas: [] }] });
+  const [a] = so(buildAlerts(s, '2026-12-30'), /Aluguel/);
+  assert.match(a.texto, /vence em 3 dias/);
+  assert.deepEqual(a.acao, { tipo: 'pagar', contaId: 'c1', mes: '2027-01' });
+});
+test('conta do mês seguinte já paga não avisa', () => {
+  const s = estado({ ultimoBackup: '2026-12-30', contas: [{ id: 'c1', nome: 'Aluguel', valor: 80000, dia: 2, assinatura: false, pagas: ['2027-01'] }] });
+  assert.equal(so(buildAlerts(s, '2026-12-30'), /Aluguel/).length, 0);
+});
+test('conta vencida e não paga no mês continua avisando', () => {
+  const s = estado({ ultimoBackup: HOJE, contas: [{ id: 'c1', nome: 'Luz', valor: 15000, dia: 10, assinatura: false, pagas: [] }] });
+  const [a] = so(buildAlerts(s, HOJE), /Luz/);
+  assert.equal(a.nivel, 'perigo');
+  assert.match(a.texto, /venceu há 5 dias/);
+  assert.deepEqual(a.acao, { tipo: 'pagar', contaId: 'c1', mes: '2026-12' });
+});
+test('99,95% do limite ainda não é estouro', () => {
+  const s = estado({ ultimoBackup: HOJE, orcamentos: { Lazer: 100000 }, transacoes: [tx('2026-12-02', 99950, { categoria: 'Lazer' })] });
+  assert.equal(so(buildAlerts(s, HOJE), /Lazer/)[0].nivel, 'atencao');
+});
+test('79,6% do limite ainda não avisa', () => {
+  const s = estado({ ultimoBackup: HOJE, orcamentos: { Lazer: 100000 }, transacoes: [tx('2026-12-02', 79600, { categoria: 'Lazer' })] });
+  assert.equal(so(buildAlerts(s, HOJE), /Lazer/).length, 0);
 });

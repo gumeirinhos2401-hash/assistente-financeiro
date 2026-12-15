@@ -24,7 +24,7 @@ function bolhasDoAssistente(ctx) {
     out.push(h('div', { class: `bolha bolha-bot nivel-${a.nivel}` },
       h('span', { class: 'nivel-icone', 'aria-hidden': 'true' }, a.nivel === 'perigo' ? '⛔' : a.nivel === 'atencao' ? '⚠️' : '💡'),
       h('span', {}, a.texto),
-      conta && h('button', { class: 'btn-mini', onclick: () => { conta.pagas = [...(conta.pagas ?? []), monthKey(hoje)]; ctx.save(`${conta.nome} marcada como paga`); } }, 'Já paguei')));
+      conta && h('button', { class: 'btn-mini', onclick: () => { conta.pagas = [...(conta.pagas ?? []), a.acao.mes ?? monthKey(hoje)]; ctx.save(`${conta.nome} marcada como paga`); } }, 'Já paguei')));
   }
   const emAndamento = state.metas.filter((m) => !m.concluidaEm).slice(0, 2);
   for (const m of emAndamento) {
