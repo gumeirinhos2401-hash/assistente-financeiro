@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente Financeiro: como usar</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #121826; color: #eef1f6; max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; line-height: 1.6; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; } h2 { margin-top: 36px; color: #f2b84b; font-size: 1.2rem; }
+  p.sub { color: #93a0b8; margin-top: 0; }
+  code { background: #1c2333; padding: 2px 7px; border-radius: 6px; font-size: .95em; }
+  pre { background: #1c2333; padding: 14px 16px; border-radius: 12px; overflow-x: auto; }
+  li { margin: 6px 0; }
+  .nota { background: rgba(242,184,75,.1); border-radius: 12px; padding: 12px 16px; }
+  a { color: #6ea8ff; }
+</style>
+</head>
+<body>
+<h1>Assistente Financeiro</h1>
+<p class="sub">App pessoal pra iPhone: metas com conquistas, avisos e um gráfico dos seus erros com dinheiro.</p>
+
+<h2>Testar no computador</h2>
+<ol>
+  <li>Abra o PowerShell na pasta <code>C:\Users\gustavo\assistente-financeiro</code>.</li>
+  <li>Rode: <pre>python -m http.server 8765</pre></li>
+  <li>Abra <a href="http://localhost:8765">http://localhost:8765</a> no navegador. Dica: aperte F12 e ative o modo celular pra ver como no iPhone.</li>
+</ol>
+<p>Pra rodar os testes automáticos: <code>npm test</code>.</p>
+
+<h2>Colocar no iPhone</h2>
+<p>O iPhone precisa abrir o app por um link <strong>https</strong>. Então primeiro o app tem que ser publicado (grátis, no GitHub Pages ou na Vercel). Só o app vai pro link. <strong>Seus dados não</strong>: eles ficam só no seu iPhone.</p>
+<ol>
+  <li>Abra o link no <strong>Safari</strong> do iPhone.</li>
+  <li>Toque em <strong>Compartilhar</strong> (quadrado com seta pra cima).</li>
+  <li>Escolha <strong>Adicionar à Tela de Início</strong> e depois <strong>Adicionar</strong>.</li>
+  <li>Pronto: o ícone “Finanças” aparece na tela e abre em tela cheia, até sem internet.</li>
+</ol>
+<p class="nota">Use sempre pelo ícone da Tela de Início. Se usar pelo Safari comum, o iPhone pode apagar os dados de sites que você não abre há um tempo.</p>
+
+<h2>Como usar</h2>
+<ul>
+  <li><strong>Início:</strong> escreva como você falaria: “gastei 35 no ifood”, “uber 22”, “recebi 1500 de salário”, “paguei 12 de juros do cartão”. O app mostra o que entendeu e você toca em <em>Salvar</em> ou <em>Ajustar</em>. Dá pra usar o microfone do teclado.</li>
+  <li><strong>Erros:</strong> ao lançar um gasto, marque “Foi um erro?” e o tipo (impulso, juros/multa, delivery demais, assinatura esquecida, outro). A aba Erros mostra quanto você perdeu por tipo e nos últimos 6 meses.</li>
+  <li><strong>Metas:</strong> crie uma meta, toque em <em>Guardar</em> quando separar dinheiro. Ao chegar a 100% você ganha uma conquista.</li>
+  <li><strong>Avisos:</strong> limite por categoria (80% e 100%), contas e assinaturas vencendo em até 3 dias, erros maiores que no mês passado, gastos subindo e lembrete de backup.</li>
+  <li><strong>Backup:</strong> Ajustes → Exportar. Salve o arquivo no app Arquivos ou no iCloud. Pra restaurar: Ajustes → Importar.</li>
+</ul>
+
+<h2>Limites desta versão</h2>
+<ul>
+  <li>Os avisos aparecem dentro do app. Notificação no celular com o app fechado precisaria de um servidor.</li>
+  <li>O app entende frases por palavras-chave, sem IA. Frases muito diferentes podem precisar de ajuste manual.</li>
+  <li>Não conecta com banco: você lança os gastos.</li>
+</ul>
+<p class="sub">Feito com assistência de IA (Claude Code).</p>
+</body>
+</html>
