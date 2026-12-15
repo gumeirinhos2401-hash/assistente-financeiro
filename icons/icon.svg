@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#121826"/>
+  <path d="M112 136h288a32 32 0 0 1 32 32v150a32 32 0 0 1-32 32H226l-82 64v-64h-32a32 32 0 0 1-32-32V168a32 32 0 0 1 32-32z" fill="#1c2333"/>
+  <circle cx="256" cy="243" r="74" fill="#f2b84b"/>
+  <circle cx="256" cy="243" r="56" fill="none" stroke="#1b1404" stroke-opacity=".25" stroke-width="6"/>
+  <text x="256" y="268" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="74" fill="#1b1404">R$</text>
+</svg>

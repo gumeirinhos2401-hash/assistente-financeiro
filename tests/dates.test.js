@@ -22,3 +22,5 @@ test('addDays atravessa mês e ano', () => {
   assert.equal(addDays('2026-12-30', 3), '2027-01-02');
   assert.equal(addDays('2026-03-01', -1), '2026-02-28');
 });
+import { nextMonth } from '../js/core/dates.js';
+test('nextMonth vira o ano em dezembro', () => assert.equal(nextMonth('2026-12'), '2027-01'));

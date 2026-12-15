@@ -35,3 +35,10 @@ export function addDays(dateStr, n) {
   const d = new Date(toUTC(dateStr) + n * 86400000);
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
+
+export function nextMonth(key) {
+  let [y, m] = key.split('-').map(Number);
+  m += 1;
+  if (m === 13) { m = 1; y += 1; }
+  return `${y}-${pad(m)}`;
+}

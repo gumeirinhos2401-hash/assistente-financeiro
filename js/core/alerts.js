@@ -49,10 +49,13 @@ export function buildAlerts(state, hoje) {
     }
   }
 
-  const precisaBackup = state.transacoes.length > 0 &&
-    (!state.ultimoBackup || daysBetween(state.ultimoBackup, hoje) > 30);
-  if (precisaBackup) {
-    out.push({ nivel: 'info', texto: 'Faz tempo que você não faz backup. Vá em Ajustes > Exportar.' });
+  if (state.transacoes.length) {
+    const primeira = state.transacoes.reduce((min, t) => (t.data < min ? t.data : min), state.transacoes[0].data);
+    if (!state.ultimoBackup && daysBetween(primeira, hoje) >= 7) {
+      out.push({ nivel: 'info', texto: 'Você ainda não fez nenhum backup. Vá em Ajustes > Exportar para não perder seus dados.' });
+    } else if (state.ultimoBackup && daysBetween(state.ultimoBackup, hoje) > 30) {
+      out.push({ nivel: 'info', texto: 'Faz tempo que você não faz backup. Vá em Ajustes > Exportar.' });
+    }
   }
 
   return out.sort((a, b) => ORDEM[a.nivel] - ORDEM[b.nivel]);

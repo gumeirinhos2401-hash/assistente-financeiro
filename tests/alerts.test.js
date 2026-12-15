@@ -57,9 +57,14 @@ test('alta pequena (< R$ 50) não gera info', () => {
   ] });
   assert.equal(so(buildAlerts(s, HOJE), /a mais em Lazer/).length, 0);
 });
-test('lembrete de backup quando nunca fez e há transações', () => {
+test('lembrete de backup quando nunca fez e usa há 7+ dias', () => {
   const s = estado({ transacoes: [tx('2026-12-05', 100)] });
-  assert.equal(so(buildAlerts(s, HOJE), /backup/).length, 1);
+  const [a] = so(buildAlerts(s, HOJE), /backup/);
+  assert.match(a.texto, /ainda não fez nenhum backup/);
+});
+test('sem lembrete de backup no começo do uso (menos de 7 dias)', () => {
+  const s = estado({ transacoes: [tx('2026-12-14', 100)] });
+  assert.equal(so(buildAlerts(s, HOJE), /backup/).length, 0);
 });
 test('sem lembrete de backup com backup recente ou estado vazio', () => {
   assert.equal(so(buildAlerts(estado(), HOJE), /backup/).length, 0);
